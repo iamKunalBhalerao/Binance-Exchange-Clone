@@ -3,6 +3,7 @@ import { signInSchema, signUpSchema } from "../types/auth.types";
 import User from "../models/user.model";
 import { generateTokenAndSaveInDB } from "../helpers/auth.helper";
 import { httpOptions } from "../config/http.config";
+import { sendWelcomeEmail } from "../lib/email";
 
 /**
  * Sign Up Controller
@@ -24,6 +25,11 @@ export const signUpController = async (req: Request, res: Response) => {
 
     const newUser = new User({ username, email, password });
     await newUser.save();
+
+    const welcomeEmail = await sendWelcomeEmail(
+      newUser.email,
+      newUser.username,
+    );
 
     const { accessToken, refreshToken } = await generateTokenAndSaveInDB(
       newUser._id.toString(),
@@ -142,7 +148,12 @@ export const getMeController = async (req: Request, res: Response) => {
     const userId = req.userId!;
 
     const user = await User.findById(userId).select("-password -refreshToken");
-    if (!user) return res.status(404).json({ message: "User not found" });
+    if (!user)
+      return res
+        .clearCookie("accessToken", httpOptions as CookieOptions)
+        .clearCookie("refreshToken", httpOptions as CookieOptions)
+        .status(404)
+        .json({ message: "User not found" });
     res
       .status(200)
       .json({ message: "User profile retrieved successfully", user });
