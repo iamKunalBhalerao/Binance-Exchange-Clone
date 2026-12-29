@@ -1,47 +1,53 @@
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { APITester } from "./APITester";
+import { BrowserRouter, Route, Routes } from "react-router";
 import "./index.css";
-
-import logo from "./logo.svg";
-import reactLogo from "./react.svg";
+import PageLayout from "./components/PageLayout";
+import Home from "./pages/Home";
+import SignIn from "./pages/SignIn";
+import SignUp from "./pages/SignUp";
+import Profile from "./pages/Profile";
+import Stocks from "./pages/Stocks";
+import { useAuthStore } from "./store/useAuthStore";
+import { useEffect } from "react";
+import { api } from "./lib/api";
+import axios from "axios";
 
 export function App() {
+  const { setUser, setChecking, setSessionError, checking } = useAuthStore();
+
+  useEffect(() => {
+    if (!checking) return;
+    async function checkSession() {
+      try {
+        const { data } = await api.get("/auth/me");
+        setUser(data.user);
+      } catch (error) {
+        if (axios.isAxiosError(error) && error.response?.status === 401) {
+          setUser(null);
+        } else {
+          setSessionError("Could not check your session. Try again.");
+        }
+      } finally {
+        setChecking(false);
+      }
+    }
+
+    checkSession();
+  }, [setUser, setChecking, setSessionError]);
+
   return (
-    <div className="container mx-auto p-8 text-center relative z-10">
-      <div className="flex justify-center items-center gap-8 mb-8">
-        <img
-          src={logo}
-          alt="Bun Logo"
-          className="h-36 p-6 transition-all duration-300 hover:drop-shadow-[0_0_2em_#646cffaa] scale-120"
-        />
-        <img
-          src={reactLogo}
-          alt="React Logo"
-          className="h-36 p-6 transition-all duration-300 hover:drop-shadow-[0_0_2em_#61dafbaa] [animation:spin_20s_linear_infinite]"
-        />
-      </div>
-      <Card>
-        <CardHeader className="gap-4">
-          <CardTitle className="text-3xl font-bold">Bun + React</CardTitle>
-          <CardDescription>
-            Edit{" "}
-            <code className="rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono">
-              src/App.tsx
-            </code>{" "}
-            and save to test HMR
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <APITester />
-        </CardContent>
-      </Card>
-    </div>
+    <>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<PageLayout />}>
+            <Route path="/" element={<Home />} />
+            <Route path="/auth/signin" element={<SignIn />} />
+            <Route path="/auth/signup" element={<SignUp />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/stocks" element={<Stocks />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </>
   );
 }
 

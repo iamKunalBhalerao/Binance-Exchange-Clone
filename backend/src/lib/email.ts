@@ -14,7 +14,8 @@ export async function sendWelcomeEmail(email: string, username: string) {
 
     const { error } = await resend.emails.send({
       from: env.EMAIL_FROM,
-      to: email,
+      // to: email,
+      to: "boysvlogs001@gmail.com",
       subject: "Welcome to Exchange!",
       text: `Hi ${username},\n\nWelcome to Exchange! Your account is ready.`,
     });

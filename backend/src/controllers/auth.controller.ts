@@ -26,10 +26,10 @@ export const signUpController = async (req: Request, res: Response) => {
     const newUser = new User({ username, email, password });
     await newUser.save();
 
-    const welcomeEmail = await sendWelcomeEmail(
-      newUser.email,
-      newUser.username,
-    );
+    // const welcomeEmail = await sendWelcomeEmail(
+    //   newUser.email,
+    //   newUser.username,
+    // );
 
     const { accessToken, refreshToken } = await generateTokenAndSaveInDB(
       newUser._id.toString(),
@@ -50,7 +50,10 @@ export const signUpController = async (req: Request, res: Response) => {
         refreshToken,
       });
   } catch (error) {
-    res.status(500).json({ message: "Internal Server Error" });
+    res.status(500).json({
+      message: "Internal Server Error",
+      error: error instanceof Error ? error.message : "Unknown error",
+    });
   }
 };
 
@@ -80,7 +83,12 @@ export const signInController = async (req: Request, res: Response) => {
       .cookie("accessToken", accessToken, httpOptions as CookieOptions)
       .cookie("refreshToken", refreshToken, httpOptions as CookieOptions)
       .status(200)
-      .json({ message: "User signed in successfully" });
+      .json({
+        message: "User signed in successfully",
+        user: { id: user._id, username: user.username, email: user.email },
+        accessToken,
+        refreshToken,
+      });
   } catch (error) {
     res.status(500).json({ message: "Internal Server Error" });
   }
