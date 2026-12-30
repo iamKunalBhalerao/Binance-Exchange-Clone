@@ -1,7 +1,7 @@
 import { api } from "@/lib/api";
 import { useAuthStore } from "@/store/useAuthStore";
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, NavLink, useNavigate } from "react-router";
 
 function Navbar() {
   const { user, checking, setUser } = useAuthStore();
@@ -32,21 +32,36 @@ function Navbar() {
             Exchange<span className="text-lime-300">.</span>
           </Link>
 
-          <Link to="/" className="nav-link">
+          <NavLink
+            to="/"
+            className={({ isActive }) =>
+              isActive ? "nav-link text-white" : "nav-link"
+            }
+          >
             Home
-          </Link>
-          <Link to="/stocks" className="nav-link">
+          </NavLink>
+          <NavLink
+            to="/stocks"
+            className={({ isActive }) =>
+              isActive ? "nav-link text-white" : "nav-link"
+            }
+          >
             Stocks
-          </Link>
+          </NavLink>
 
           <div className="ml-auto flex flex-wrap items-center gap-4">
             {checking ? (
               <span className="nav-link">Checking session…</span>
             ) : user ? (
               <>
-                <Link to="/profile" className="nav-link">
+                <NavLink
+                  to="/profile"
+                  className={({ isActive }) =>
+                    isActive ? "nav-link text-white" : "nav-link"
+                  }
+                >
                   {user.username}
-                </Link>
+                </NavLink>
                 <button
                   className="btn-secondary"
                   onClick={handleLogout}
@@ -57,12 +72,12 @@ function Navbar() {
               </>
             ) : (
               <>
-                <Link to="/auth/signin" className="nav-link">
+                <NavLink to="/auth/signin" className="nav-link">
                   Login
-                </Link>
-                <Link to="/auth/signup" className="btn-primary">
+                </NavLink>
+                <NavLink to="/auth/signup" className="btn-primary">
                   Signup
-                </Link>
+                </NavLink>
               </>
             )}
           </div>

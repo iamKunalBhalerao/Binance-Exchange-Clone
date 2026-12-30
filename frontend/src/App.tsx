@@ -10,6 +10,8 @@ import { useAuthStore } from "./store/useAuthStore";
 import { useEffect } from "react";
 import { api } from "./lib/api";
 import axios from "axios";
+import ProtectedRoute from "./components/ProtectedRoute";
+import NotFound from "./pages/NotFound";
 
 export function App() {
   const { setUser, setChecking, setSessionError, checking } = useAuthStore();
@@ -40,10 +42,25 @@ export function App() {
         <Routes>
           <Route element={<PageLayout />}>
             <Route path="/" element={<Home />} />
+            <Route path="*" element={<NotFound />} />
             <Route path="/auth/signin" element={<SignIn />} />
             <Route path="/auth/signup" element={<SignUp />} />
-            <Route path="/profile" element={<Profile />} />
-            <Route path="/stocks" element={<Stocks />} />
+            <Route
+              path="/profile"
+              element={
+                <ProtectedRoute>
+                  <Profile />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/stocks"
+              element={
+                <ProtectedRoute>
+                  <Stocks />
+                </ProtectedRoute>
+              }
+            />
           </Route>
         </Routes>
       </BrowserRouter>
