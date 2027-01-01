@@ -38,7 +38,7 @@ export function App() {
 
   return (
     <>
-      <BrowserRouter>
+      <BrowserRouter useTransitions={false}>
         <Routes>
           <Route element={<PageLayout />}>
             <Route path="/" element={<Home />} />

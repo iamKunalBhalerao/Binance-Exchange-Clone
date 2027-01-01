@@ -1,28 +1,13 @@
+import { useSignOut } from "@/hooks/useAuth";
+import { useSession } from "@/hooks/useSession";
 import { api } from "@/lib/api";
 import { useAuthStore } from "@/store/useAuthStore";
 import React, { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router";
 
 function Navbar() {
-  const { user, checking, setUser } = useAuthStore();
-  const [error, setError] = useState("");
-  const [loggingOut, setLoggingOut] = useState(false);
-  const navigate = useNavigate();
-
-  async function handleLogout() {
-    setLoggingOut(true);
-    setError("");
-
-    try {
-      await api.post("/auth/signout");
-      navigate("/", { replace: true });
-      setUser(null);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Logout failed.");
-    } finally {
-      setLoggingOut(false);
-    }
-  }
+  const { user, isPending } = useSession();
+  const signOut = useSignOut();
 
   return (
     <>
@@ -50,7 +35,7 @@ function Navbar() {
           </NavLink>
 
           <div className="ml-auto flex flex-wrap items-center gap-4">
-            {checking ? (
+            {isPending ? (
               <span className="nav-link">Checking session…</span>
             ) : user ? (
               <>
@@ -64,10 +49,10 @@ function Navbar() {
                 </NavLink>
                 <button
                   className="btn-secondary"
-                  onClick={handleLogout}
-                  disabled={loggingOut}
+                  onClick={() => signOut.mutate()}
+                  disabled={signOut.isPending}
                 >
-                  {loggingOut ? "Logging out…" : "Logout"}
+                  {signOut.isPending ? "Logging out…" : "Logout"}
                 </button>
               </>
             ) : (
@@ -83,9 +68,9 @@ function Navbar() {
           </div>
         </nav>
 
-        {error && (
+        {signOut.error && (
           <p role="alert" className="shell error pb-3">
-            {error}
+            {signOut.error.message}
           </p>
         )}
       </header>

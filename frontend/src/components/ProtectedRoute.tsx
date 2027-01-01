@@ -1,25 +1,23 @@
+import { useSession } from "@/hooks/useSession";
 import { useAuthStore } from "@/store/useAuthStore";
 import { type ReactNode } from "react";
 import { Navigate, useLocation } from "react-router";
 
 export default function ProtectedRoute({ children }: { children: ReactNode }) {
-  const { user, checking, sessionError } = useAuthStore();
+  const { user, isPending, error, isError, refetch } = useSession();
   const location = useLocation();
 
-  if (checking) {
+  if (isPending) {
     return <p className="text-zinc-400">Checking session…</p>;
   }
 
-  if (sessionError) {
+  if (error) {
     return (
       <div>
         <p role="alert" className="error">
-          {sessionError}
+          {error.message}
         </p>
-        <button
-          className="btn-secondary mt-4"
-          onClick={() => window.location.reload()}
-        >
+        <button className="btn-secondary mt-4" onClick={() => refetch()}>
           Retry
         </button>
       </div>

@@ -1,3 +1,5 @@
+import { useSignIn, useSignUp } from "@/hooks/useAuth";
+import { useSession } from "@/hooks/useSession";
 import { api } from "@/lib/api";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useState } from "react";
@@ -9,42 +11,20 @@ type AuthFormProps = {
 
 function AuthForm({ mode }: AuthFormProps) {
   const isSignUp = mode === "signup";
-  const navigate = useNavigate();
-
-  const { user, setUser, setChecking, checking, setSessionError } =
-    useAuthStore();
-
-  const [loading, setLoading] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
+  const { user, isPending } = useSession();
+  const signup = useSignUp();
+  const signin = useSignIn();
+  const auth = isSignUp ? signup : signin;
   const location = useLocation();
 
   const destination = location.state?.from ?? "/profile";
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-
-    setLoading(true);
-    setError("");
-
-    const body = Object.fromEntries(new FormData(e.currentTarget));
-
-    try {
-      const { data } = await api.post(
-        isSignUp ? "/auth/signup" : "/auth/signin",
-        body,
-      );
-      setUser(data.user);
-      navigate(destination, { replace: true });
-    } catch (error) {
-      setError(error instanceof Error ? error.message : "Please try again.");
-    } finally {
-      setLoading(false);
-      setChecking(false);
-      setSessionError("");
-    }
+    auth.mutate(new FormData(e.currentTarget));
   }
 
-  if (checking) return <p className="text-zinc-400">Checking session…</p>;
+  if (isPending) return <p className="text-zinc-400">Checking session…</p>;
   if (user) return <Navigate to={destination} replace />;
 
   return (
@@ -85,14 +65,22 @@ function AuthForm({ mode }: AuthFormProps) {
             />
           </label>
 
-          {error && (
+          {auth.isError && (
             <p role="alert" className="error">
-              {error}
+              {auth.error.message}
             </p>
           )}
 
-          <button type="submit" className="btn-primary">
-            {loading ? "Please wait…" : isSignUp ? "Create account" : "Log in"}
+          <button
+            type="submit"
+            className="btn-primary"
+            disabled={auth.isPending}
+          >
+            {auth.isPending
+              ? "Please wait…"
+              : isSignUp
+                ? "Create account"
+                : "Log in"}
           </button>
         </form>
         <p className="mt-5 text-sm text-zinc-400">
